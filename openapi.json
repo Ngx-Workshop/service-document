@@ -400,6 +400,43 @@
         ]
       }
     },
+    "/navigation/page/update-reference": {
+      "post": {
+        "operationId": "NavigationController_updateReference",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkshopReferenceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid activity reference"
+          },
+          "404": {
+            "description": "No matching activity in this workshop"
+          }
+        },
+        "tags": [
+          "Navigation"
+        ]
+      }
+    },
     "/navigation/page/delete-page-and-update-workshop": {
       "post": {
         "operationId": "NavigationController_deletePageAndUpdateWorkshop",
@@ -1046,6 +1083,39 @@
           "kind",
           "resourceId",
           "name"
+        ]
+      },
+      "UpdateWorkshopReferenceDto": {
+        "type": "object",
+        "properties": {
+          "workshopId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ASSESSMENT_TEST",
+              "CODING_LAB"
+            ]
+          },
+          "resourceId": {
+            "type": "string",
+            "description": "Opaque resource ID; no remote existence check is performed"
+          },
+          "name": {
+            "type": "string"
+          },
+          "_id": {
+            "type": "string",
+            "description": "Existing journey entry ID"
+          }
+        },
+        "required": [
+          "workshopId",
+          "kind",
+          "resourceId",
+          "name",
+          "_id"
         ]
       },
       "DeletePageParamsDto": {

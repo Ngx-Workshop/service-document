@@ -29,6 +29,7 @@ import { validate } from 'class-validator';
 import { WorkshopPageIdentifierDto } from '../workshop-page/dto/create.dto';
 import {
   AddWorkshopReferenceDto,
+  UpdateWorkshopReferenceDto,
   AssessmentTestIdentifierDto,
   CodingLabIdentifierDto,
   WorkshopJourneyItem,
@@ -382,6 +383,37 @@ export class NavigationService {
           sortId: 0,
         });
         if (!updated) throw new NotFoundException('Workshop not found');
+        return this.toWorkshopDto(updated);
+      }
+    );
+  }
+
+  async updateReference(
+    input: UpdateWorkshopReferenceDto
+  ): Promise<WorkshopDto> {
+    return observeDomainOperation(
+      this.logger,
+      'navigation_reference_updated',
+      async () => {
+        const updated = await this.workshopModel.findOneAndUpdate(
+          {
+            _id: input.workshopId,
+            workshopDocuments: {
+              $elemMatch: { _id: input._id, kind: input.kind },
+            },
+          },
+          {
+            $set: {
+              'workshopDocuments.$.resourceId': input.resourceId,
+              'workshopDocuments.$.name': input.name,
+              workshopDocumentsLastUpdated: new Date(),
+            },
+            $inc: { __v: 1 },
+          },
+          { returnDocument: 'after', runValidators: true }
+        );
+        if (!updated)
+          throw new NotFoundException('Activity not found in this workshop');
         return this.toWorkshopDto(updated);
       }
     );

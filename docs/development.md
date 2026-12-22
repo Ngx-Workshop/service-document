@@ -260,3 +260,5 @@ See [deployment cleanup](deployment-cleanup.md) for success-only image/container
 See [logging and heartbeat](observability.md) for operational endpoint semantics, JSON logging, collector ownership and actual validation.
 
 Deployment and npm publication now follow [deployment-workflows](deployment-workflows.md).
+
+For linked activity editing, run the workshop journey Jest suite, Nest build and OpenAPI generation, then contracts:document:gen and contracts:document:build. Verify a relink preserves the same entry ID and position against an isolated database before a live authoring test.

@@ -166,6 +166,46 @@ describe('Mixed workshop journey', () => {
   };
 
   it.each(['ASSESSMENT_TEST', 'CODING_LAB'])(
+    'updates only a matching %s reference, keeping its identity and position',
+    async (kind) => {
+      const _id = kind === 'CODING_LAB' ? labId : testId;
+      await post('update-reference', { ...reference, kind, _id }).expect(201);
+      expect(workshops.findOneAndUpdate).toHaveBeenCalledWith(
+        {
+          _id: id,
+          workshopDocuments: { $elemMatch: { _id, kind } },
+        },
+        {
+          $set: {
+            'workshopDocuments.$.resourceId': reference.resourceId,
+            'workshopDocuments.$.name': reference.name,
+            workshopDocumentsLastUpdated: expect.any(Date) as unknown,
+          },
+          $inc: { __v: 1 },
+        },
+        { returnDocument: 'after', runValidators: true }
+      );
+      expect(documents.deleteOne).not.toHaveBeenCalled();
+    }
+  );
+  it('rejects lesson changes, bad identifiers and unauthorized relinking', async () => {
+    const body = { ...reference, _id: testId };
+    await post('update-reference', body, 'user').expect(403);
+    await post('update-reference', body, '').expect(401);
+    await post('update-reference', { ...body, kind: 'PAGE' }).expect(400);
+    await post('update-reference', { ...body, _id: 'bad' }).expect(400);
+    await post('update-reference', { ...body, resourceId: ' ' }).expect(400);
+    expect(workshops.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+  it('returns 404 on mismatched ownership or kind and reports storage errors', async () => {
+    workshops.findOneAndUpdate
+      .mockResolvedValueOnce(null)
+      .mockRejectedValueOnce(new Error('unavailable'));
+    await post('update-reference', { ...reference, _id: pageId }).expect(404);
+    await post('update-reference', { ...reference, _id: testId }).expect(500);
+  });
+
+  it.each(['ASSESSMENT_TEST', 'CODING_LAB'])(
     'appends %s with literal opaque strings and server ID/position',
     async (kind) => {
       await post('add-reference', { ...reference, kind }).expect(201);

@@ -41,6 +41,7 @@ import { NavigationService } from './navigation.service';
 import { DomainExceptionFilter } from '../observability/domain-exception.filter';
 import {
   AddWorkshopReferenceDto,
+  UpdateWorkshopReferenceDto,
   AssessmentTestIdentifierDto,
   CodingLabIdentifierDto,
   WorkshopJourneyItem,
@@ -156,6 +157,16 @@ export class NavigationController {
   @ApiNotFoundResponse({ description: 'Workshop not found' })
   addReference(@Body() reference: AddWorkshopReferenceDto) {
     return this.navigationService.addReference(reference);
+  }
+
+  @Post('page/update-reference')
+  @UseFilters(DomainExceptionFilter)
+  @Roles(Role.Admin)
+  @ApiCreatedResponse({ type: WorkshopDto })
+  @ApiBadRequestResponse({ description: 'Invalid activity reference' })
+  @ApiNotFoundResponse({ description: 'No matching activity in this workshop' })
+  updateReference(@Body() input: UpdateWorkshopReferenceDto) {
+    return this.navigationService.updateReference(input);
   }
 
   @Post('page/delete-page-and-update-workshop')

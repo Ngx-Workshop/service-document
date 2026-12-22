@@ -111,3 +111,7 @@ The administrator form requires level on create/edit and loads saved values.
 See [007 handoff](../specs/007-workshop-level/handoff.md) for contract delivery order.
 
 Generated deployment orchestration is centrally managed by the Node CLI; see [deployment-workflows](deployment-workflows.md).
+
+### Linked activity editing
+
+POST /navigation/page/update-reference is an admin operation. The workshop ID, embedded entry ID and existing activity kind must match together. Only the resource ID, label, revision and modification time change. Resource IDs remain opaque and are resolved by their respective services.

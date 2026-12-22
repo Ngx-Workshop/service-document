@@ -30,3 +30,5 @@ Follow the local [workflow](../.specify/README.md).
 - [009-service-observability](009-service-observability/spec.md): Implemented and locally verified; Grafana ingestion authorization pending.
 
 - [011-deployment-management](011-deployment-management/spec.md): Implemented locally; automatic verification/deployment, manual publication.
+
+- [012 Replace a linked activity](012-relink-activity/spec.md) · [Local verification](012-relink-activity/handoff.md)

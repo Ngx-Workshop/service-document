@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/navigation/page/update-reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NavigationController_updateReference"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/navigation/page/delete-page-and-update-workshop": {
         parameters: {
             query?: never;
@@ -425,6 +441,16 @@ export interface components {
             /** @description Opaque resource ID; no remote existence check is performed */
             resourceId: string;
             name: string;
+        };
+        UpdateWorkshopReferenceDto: {
+            workshopId: string;
+            /** @enum {string} */
+            kind: "ASSESSMENT_TEST" | "CODING_LAB";
+            /** @description Opaque resource ID; no remote existence check is performed */
+            resourceId: string;
+            name: string;
+            /** @description Existing journey entry ID */
+            _id: string;
         };
         DeletePageParamsDto: {
             _id: string;
@@ -782,6 +808,43 @@ export interface operations {
                 content?: never;
             };
             /** @description Workshop not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NavigationController_updateReference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkshopReferenceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkshopDto"];
+                };
+            };
+            /** @description Invalid activity reference */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No matching activity in this workshop */
             404: {
                 headers: {
                     [name: string]: unknown;

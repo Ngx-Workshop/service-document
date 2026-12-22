@@ -14,6 +14,7 @@ type DomainEvent =
   | 'page_content_saved'
   | 'navigation_page_created'
   | 'navigation_reference_added'
+  | 'navigation_reference_updated'
   | 'navigation_journey_reordered';
 
 export async function observeDomainOperation<T>(

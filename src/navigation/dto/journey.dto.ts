@@ -82,3 +82,9 @@ export class AddWorkshopReferenceDto {
   @Matches(/\S/)
   name: string;
 }
+
+export class UpdateWorkshopReferenceDto extends AddWorkshopReferenceDto {
+  @ApiProperty({ description: 'Existing journey entry ID' })
+  @IsMongoId()
+  _id: string;
+}
