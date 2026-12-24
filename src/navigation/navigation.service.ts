@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { entrySubject } from './entry-assessment';
 import { Model, Types } from 'mongoose';
 
 import { WorkshopDocumentService } from '../workshop-page/workshop-page.service';
@@ -53,14 +54,33 @@ export class NavigationService {
     private workshopDocumentService: WorkshopDocumentService
   ) {}
 
-  async createSection(input: CreateSectionDto): Promise<SectionDto> {
-    const section = await this.sectionModel.create({
-      sectionTitle: input.sectionTitle,
-      sectionDescription: input.sectionDescription,
-      menuSvgPath: input.menuSvgPath,
-      headerSvgPath: input.headerSvgPath,
-    });
-    return this.toSectionDto(section);
+  async createSection(
+    input: CreateSectionDto,
+    session: Record<string, string>
+  ): Promise<SectionDto> {
+    const subject = await entrySubject(input.entryAssessmentId, session);
+    try {
+      const section = await this.sectionModel.create({
+        _id: new Types.ObjectId(subject),
+        entryAssessmentId: input.entryAssessmentId.toLowerCase(),
+        sectionTitle: input.sectionTitle,
+        sectionDescription: input.sectionDescription,
+        menuSvgPath: input.menuSvgPath,
+        headerSvgPath: input.headerSvgPath,
+      });
+      return this.toSectionDto(section);
+    } catch (error: unknown) {
+      if (
+        error &&
+        typeof error === 'object' &&
+        'code' in error &&
+        error.code === 11000
+      )
+        throw new ConflictException(
+          'This subject already exists. Refresh the entry assessments.'
+        );
+      throw error;
+    }
   }
 
   async findSection(id: string): Promise<SectionDto> {
@@ -75,10 +95,14 @@ export class NavigationService {
 
   async updateSection(
     id: string,
-    input: UpdateSectionDto
+    input: UpdateSectionDto,
+    session: Record<string, string>
   ): Promise<SectionDto> {
+    if (input.entryAssessmentId)
+      await entrySubject(input.entryAssessmentId, session, id);
     const changes = Object.fromEntries(
       Object.entries({
+        entryAssessmentId: input.entryAssessmentId?.toLowerCase(),
         sectionTitle: input.sectionTitle,
         sectionDescription: input.sectionDescription,
         summary: input.summary,
@@ -144,6 +168,7 @@ export class NavigationService {
   private toSectionDto(section: Section): SectionDto {
     return {
       _id: section._id.toString(),
+      entryAssessmentId: section.entryAssessmentId,
       sectionTitle: section.sectionTitle,
       sectionDescription: section.sectionDescription ?? '',
       summary: section.summary,

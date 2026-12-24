@@ -32,3 +32,5 @@ Follow the local [workflow](../.specify/README.md).
 - [011-deployment-management](011-deployment-management/spec.md): Implemented locally; automatic verification/deployment, manual publication.
 
 - [012 Replace a linked activity](012-relink-activity/spec.md) · [Local verification](012-relink-activity/handoff.md)
+
+- [Entry assessments](013-entry-assessments/spec.md)

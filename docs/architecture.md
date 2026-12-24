@@ -115,3 +115,8 @@ Generated deployment orchestration is centrally managed by the Node CLI; see [de
 ### Linked activity editing
 
 POST /navigation/page/update-reference is an admin operation. The workshop ID, embedded entry ID and existing activity kind must match together. Only the resource ID, label, revision and modification time change. Resource IDs remain opaque and are resolved by their respective services.
+
+
+## Entry assessments
+
+Section creation requires `entryAssessmentId`. The server verifies the selection with the admin session at `GET /assessment-test/entry-options` on `DOCKER_NET_NAME_ASSESSMENT` (default `http://service-nestjs-assessment-test:3005`). The reserved subject ID becomes the section ID. PATCH accepts only matching entry tests and preserves the link when omitted. Legacy reads still work.

@@ -21,6 +21,10 @@ import {
 import { journeyItemSchema, WorkshopJourneyItem } from './journey.dto';
 
 export class SectionDto {
+  @ApiPropertyOptional({
+    description: 'Required entry test for configured subjects.',
+  })
+  entryAssessmentId?: string;
   @ApiProperty() _id: string;
 
   @ApiProperty()
@@ -43,6 +47,10 @@ export class SectionDto {
 }
 
 export class CreateSectionDto {
+  @ApiProperty({ description: 'Level 1 entry assessment for the new subject.' })
+  @IsMongoId()
+  entryAssessmentId: string;
+
   @ApiProperty({
     minLength: 1,
     maxLength: 120,

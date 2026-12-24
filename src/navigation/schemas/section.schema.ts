@@ -17,6 +17,9 @@ export class Section {
   @Prop({ default: '' })
   sectionDescription: string;
 
+  @Prop()
+  entryAssessmentId?: string;
+
   @Prop({ default: 0 })
   summary: number;
 

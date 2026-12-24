@@ -663,6 +663,10 @@
       "SectionDto": {
         "type": "object",
         "properties": {
+          "entryAssessmentId": {
+            "type": "string",
+            "description": "Required entry test for configured subjects."
+          },
           "_id": {
             "type": "string"
           },
@@ -810,6 +814,10 @@
       "CreateSectionDto": {
         "type": "object",
         "properties": {
+          "entryAssessmentId": {
+            "type": "string",
+            "description": "Level 1 entry assessment for the new subject."
+          },
           "sectionTitle": {
             "type": "string",
             "minLength": 1,
@@ -828,12 +836,17 @@
           }
         },
         "required": [
+          "entryAssessmentId",
           "sectionTitle"
         ]
       },
       "UpdateSectionDto": {
         "type": "object",
         "properties": {
+          "entryAssessmentId": {
+            "type": "string",
+            "description": "Level 1 entry assessment for the new subject."
+          },
           "sectionTitle": {
             "type": "string",
             "minLength": 1,

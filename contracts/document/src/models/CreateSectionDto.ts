@@ -4,6 +4,10 @@
 /* eslint-disable */
 export type CreateSectionDto = {
     /**
+     * Level 1 entry assessment for the new subject.
+     */
+    entryAssessmentId: string;
+    /**
      * Display name of the section
      */
     sectionTitle: string;

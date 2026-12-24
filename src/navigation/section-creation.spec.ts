@@ -27,6 +27,8 @@ import { WorkshopDocumentService } from '../workshop-page/workshop-page.service'
 describe('Section creation HTTP contract', () => {
   let app: INestApplication;
   const SectionModel = model('SectionCreationTest', SectionSchema);
+  const entryAssessmentId = '670000000000000000000001';
+  const subject = '670000000000000000000002';
   const records: Record<string, unknown>[] = [];
   const persistence = {
     create: jest.fn(async (input: CreateSectionDto) => {
@@ -70,8 +72,18 @@ describe('Section creation HTTP contract', () => {
     await app.init();
   });
   beforeEach(() => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(
+        Response.json([
+          { _id: entryAssessmentId, subject, forNewSubject: true },
+        ])
+      );
     records.length = 0;
     persistence.create.mockClear();
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
   afterAll(async () => {
     await app.close();
@@ -81,10 +93,11 @@ describe('Section creation HTTP contract', () => {
     const response: { body: SectionDto } = await request(app.getHttpServer())
       .post('/navigation/section/create-section')
       .set('x-test-role', Role.Admin)
-      .send({ sectionTitle: '  TypeScript  ' })
+      .send({ entryAssessmentId, sectionTitle: '  TypeScript  ' })
       .expect(201);
     expect(response.body).toEqual({
-      _id: expect.stringMatching(/^[a-f0-9]{24}$/),
+      _id: subject,
+      entryAssessmentId,
       sectionTitle: 'TypeScript',
       sectionDescription: '',
       summary: 0,
@@ -100,6 +113,8 @@ describe('Section creation HTTP contract', () => {
     );
     expect(list.body.sections[response.body._id].sectionDescription).toBe('');
     expect(persistence.create).toHaveBeenCalledWith({
+      _id: expect.anything(),
+      entryAssessmentId,
       sectionTitle: 'TypeScript',
       sectionDescription: undefined,
       menuSvgPath: undefined,
@@ -117,7 +132,7 @@ describe('Section creation HTTP contract', () => {
       const response: { body: SectionDto } = await request(app.getHttpServer())
         .post('/navigation/section/create-section')
         .set('x-test-role', Role.Admin)
-        .send({ sectionTitle: 'Rust', ...fields })
+        .send({ entryAssessmentId, sectionTitle: 'Rust', ...fields })
         .expect(201);
       const expected = {
         sectionTitle: 'Rust',
@@ -144,7 +159,7 @@ describe('Section creation HTTP contract', () => {
     await request(app.getHttpServer())
       .post('/navigation/section/create-section')
       .set('x-test-role', Role.Admin)
-      .send(body)
+      .send({ entryAssessmentId, ...body })
       .expect(400);
     expect(persistence.create).not.toHaveBeenCalled();
   });
@@ -154,7 +169,7 @@ describe('Section creation HTTP contract', () => {
       const response: { body: SectionDto } = await request(app.getHttpServer())
         .post('/navigation/section/create-section')
         .set('x-test-role', Role.Admin)
-        .send({ sectionTitle: 'Test', sectionDescription })
+        .send({ entryAssessmentId, sectionTitle: 'Test', sectionDescription })
         .expect(201);
       expect(response.body.sectionDescription).toBe(sectionDescription);
       expect(records[0]).toHaveProperty(
@@ -171,6 +186,9 @@ describe('Section creation HTTP contract', () => {
   );
   it.each([
     {},
+    { sectionTitle: 'Angular', entryAssessmentId: undefined },
+    { sectionTitle: 'Angular', entryAssessmentId: 'invalid' },
+    { sectionTitle: 'Angular', entryAssessmentId: '670000000000000000000099' },
     { sectionTitle: '' },
     { sectionTitle: '   ' },
     { sectionTitle: 7 },
@@ -187,7 +205,7 @@ describe('Section creation HTTP contract', () => {
     await request(app.getHttpServer())
       .post('/navigation/section/create-section')
       .set('x-test-role', Role.Admin)
-      .send(body)
+      .send({ entryAssessmentId, ...body })
       .expect(400);
     expect(persistence.create).not.toHaveBeenCalled();
   });
@@ -195,13 +213,13 @@ describe('Section creation HTTP contract', () => {
     await request(app.getHttpServer())
       .post('/navigation/section/create-section')
       .set('x-test-role', Role.Admin)
-      .send({ sectionTitle: 'x'.repeat(120) })
+      .send({ entryAssessmentId, sectionTitle: 'x'.repeat(120) })
       .expect(201);
   });
   it('rejects anonymous callers', async () => {
     await request(app.getHttpServer())
       .post('/navigation/section/create-section')
-      .send({ sectionTitle: 'Test' })
+      .send({ entryAssessmentId, sectionTitle: 'Test' })
       .expect(401);
     expect(persistence.create).not.toHaveBeenCalled();
   });
@@ -211,7 +229,7 @@ describe('Section creation HTTP contract', () => {
       await request(app.getHttpServer())
         .post('/navigation/section/create-section')
         .set('x-test-role', role)
-        .send({ sectionTitle: 'Test' })
+        .send({ entryAssessmentId, sectionTitle: 'Test' })
         .expect(403);
       expect(persistence.create).not.toHaveBeenCalled();
     }
@@ -230,7 +248,7 @@ describe('Section creation HTTP contract', () => {
     await request(app.getHttpServer())
       .post('/navigation/section/create-section')
       .set('x-test-role', Role.Admin)
-      .send({ sectionTitle: 'Test' })
+      .send({ entryAssessmentId, sectionTitle: 'Test' })
       .expect(500);
     expect(records).toHaveLength(0);
   });

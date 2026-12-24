@@ -3,6 +3,10 @@
 /* tslint:disable */
 /* eslint-disable */
 export type SectionDto = {
+    /**
+     * Required entry test for configured subjects.
+     */
+    entryAssessmentId?: string;
     _id: string;
     sectionTitle: string;
     sectionDescription: string;

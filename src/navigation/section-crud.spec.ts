@@ -146,6 +146,39 @@ describe('Section CRUD HTTP contract', () => {
     }
   );
 
+  it('links a matching entry test, rejects cross-subject tests and preserves omitted links', async () => {
+    const record = seed('angular');
+    const id = '670000000000000000000001';
+    const other = '670000000000000000000002';
+    const options = [
+      { _id: id, subject: 'angular', forNewSubject: false },
+      { _id: other, subject: 'rust', forNewSubject: false },
+    ];
+    const verify = jest
+      .spyOn(global, 'fetch')
+      .mockImplementation(() => Promise.resolve(Response.json(options)));
+    try {
+      const patch = (fields: Record<string, unknown>) =>
+        request(app.getHttpServer())
+          .patch('/navigation/section/angular')
+          .set('x-test-role', Role.Admin)
+          .set('Authorization', 'Bearer test')
+          .send(fields);
+      await patch({ entryAssessmentId: other }).expect(400);
+      await patch({ entryAssessmentId: null }).expect(400);
+      expect(record.entryAssessmentId).toBeUndefined();
+      const result = await patch({ entryAssessmentId: id }).expect(200);
+      expect(result.body).toHaveProperty('entryAssessmentId', id);
+      expect(verify.mock.calls[0][1]?.headers).toEqual({
+        authorization: 'Bearer test',
+      });
+      await patch({ sectionTitle: 'Renamed' }).expect(200);
+      expect(record.entryAssessmentId).toBe(id);
+    } finally {
+      verify.mockRestore();
+    }
+  });
+
   it('returns an empty description for a legacy section without the field', async () => {
     const record = seed('angular');
     record.set('sectionDescription', undefined);

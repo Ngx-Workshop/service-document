@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
@@ -68,8 +69,11 @@ export class NavigationController {
   @Post('section/create-section')
   @Roles(Role.Admin)
   @ApiCreatedResponse({ type: SectionDto })
-  createSection(@Body() section: CreateSectionDto): Promise<SectionDto> {
-    return this.navigationService.createSection(section);
+  createSection(
+    @Body() section: CreateSectionDto,
+    @Headers() headers: Record<string, string>
+  ): Promise<SectionDto> {
+    return this.navigationService.createSection(section, headers);
   }
 
   @Get('section/:id')
@@ -88,9 +92,10 @@ export class NavigationController {
   @ApiNotFoundResponse({ description: 'Section not found' })
   updateSection(
     @Param() params: SectionParamsDto,
-    @Body() section: UpdateSectionDto
+    @Body() section: UpdateSectionDto,
+    @Headers() headers: Record<string, string>
   ): Promise<SectionDto> {
-    return this.navigationService.updateSection(params.id, section);
+    return this.navigationService.updateSection(params.id, section, headers);
   }
 
   @Delete('section/:id')

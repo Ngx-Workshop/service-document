@@ -297,6 +297,8 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         SectionDto: {
+            /** @description Required entry test for configured subjects. */
+            entryAssessmentId?: string;
             _id: string;
             sectionTitle: string;
             /** @default  */
@@ -355,6 +357,8 @@ export interface components {
             };
         };
         CreateSectionDto: {
+            /** @description Level 1 entry assessment for the new subject. */
+            entryAssessmentId: string;
             /** @description Display name of the section */
             sectionTitle: string;
             /** @description Description of the section; an empty string clears it */
@@ -363,6 +367,8 @@ export interface components {
             headerSvgPath?: string;
         };
         UpdateSectionDto: {
+            /** @description Level 1 entry assessment for the new subject. */
+            entryAssessmentId?: string;
             /** @description Display name of the section */
             sectionTitle?: string;
             /** @description Description of the section; an empty string clears it */
